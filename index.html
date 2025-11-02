@@ -4,71 +4,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Timeline Viewer</title>
+    <title>Timeline Viewer - Simple</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         body {
             margin: 0;
-            padding: 0;
             font-family: Arial, sans-serif;
             background: #f5f5f5;
-            min-height: 100vh;
-            width: 100%;
-            overflow-x: hidden;
-        }
-
-        #map {
-            width: 100vw !important;
-            height: calc(100vh - 140px) !important;
-            margin: 0;
-            padding: 0;
-        }
-
-        /* Loading Spinner */
-        .loader {
-            display: none;
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 2000;
-            background: rgba(255, 255, 255, 0.9);
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            text-align: center;
-        }
-
-        .loader-spinner {
-            border: 5px solid #f3f3f3;
-            border-radius: 50%;
-            border-top: 5px solid #3498db;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 10px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
         }
 
         .header {
             background: #2c3e50;
             color: white;
             padding: 1rem;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
         }
 
         .controls {
             background: white;
             padding: 1rem;
-            border-bottom: 1px solid #ddd;
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: 1rem;
-            align-items: start;
-            flex-wrap: wrap;
+            border-bottom: 1px solid #ddd;
         }
 
         .control-group {
@@ -77,119 +35,19 @@
             gap: 0.25rem;
         }
 
-        .control-panel {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            width: 100%;
-        }
-
-        .control-row {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
         .control-group label {
             font-size: 0.9rem;
             font-weight: bold;
             color: #555;
         }
 
-        .timeline-slider {
-            width: 100%;
-            padding: 1rem;
-            background: #f8f9fa;
-            border-radius: 4px;
-        }
-
-        .slider-container {
-            position: relative;
-            height: 40px;
-            margin-top: 10px;
-        }
-
-        .range-slider {
-            -webkit-appearance: none;
-            width: 100%;
-            height: 4px;
-            border-radius: 2px;
-            background: #ddd;
-            outline: none;
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-        }
-
-        .range-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #3498db;
-            cursor: pointer;
-            transition: background .15s ease-in-out;
-        }
-
-        .range-slider::-webkit-slider-thumb:hover {
-            background: #2980b9;
-        }
-
-        .search-box {
-            position: relative;
-            flex-grow: 1;
-            max-width: 300px;
-        }
-
-        .search-box input {
-            width: 100%;
-            padding-right: 30px;
-        }
-
-        .search-box i {
-            position: absolute;
-            right: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #666;
-        }
-
         input,
-        select {
+        select,
+        button {
             padding: 0.5rem;
             border: 1px solid #ddd;
             border-radius: 4px;
             font-size: 0.9rem;
-            background: white;
-            color: black;
-            transition: all 0.2s ease;
-        }
-
-        input[type="date"] {
-            appearance: none;
-            -webkit-appearance: none;
-            padding: 0.5rem;
-            background: white;
-            color: black;
-        }
-
-        input[type="date"]::-webkit-calendar-picker-indicator {
-            cursor: pointer;
-            opacity: 0.8;
-        }
-
-        .dark-mode input,
-        .dark-mode select,
-        .dark-mode input[type="date"] {
-            background: #2d2d2d;
-            border-color: #444;
-            color: white;
-        }
-
-        .dark-mode input[type="date"]::-webkit-calendar-picker-indicator {
-            filter: invert(1);
         }
 
         button {
@@ -198,133 +56,27 @@
             border: none;
             cursor: pointer;
             transition: background 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.5rem;
-            border-radius: 4px;
-            font-size: 0.9rem;
         }
 
         button:hover {
             background: #2980b9;
         }
 
-        button i {
-            font-size: 1.1rem;
-        }
-
-        .button-group {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
-
-        /* Side Panel */
-        .side-panel {
-            position: fixed;
-            top: 140px;
-            right: -400px;
-            width: 380px;
-            height: calc(100vh - 140px);
-            background: white;
-            box-shadow: -2px 0 5px rgba(0,0,0,0.1);
-            transition: right 0.3s ease;
-            z-index: 1000;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        .side-panel.open {
-            right: 0;
-        }
-
-        .side-panel-header {
-            padding: 1rem;
-            background: #f8f9fa;
-            border-bottom: 1px solid #ddd;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .side-panel-header h3 {
-            margin: 0;
-            color: inherit;
-        }
-
-        .side-panel-header button {
-            background: transparent;
-            border: none;
-            font-size: 1.2rem;
-            cursor: pointer;
-            padding: 5px;
-            color: inherit;
-        }
-
-        .side-panel-content {
-            padding: 1rem;
-            overflow-y: auto;
-            flex-grow: 1;
-            background: inherit;
-            color: inherit;
-        }
-
-        .side-panel-content h4 {
-            margin-top: 0;
-            color: inherit;
-        }
-
-        .side-panel-toggle {
-            position: absolute;
-            left: -40px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: white;
-            border: 1px solid #ddd;
-            border-right: none;
-            padding: 10px;
-            cursor: pointer;
-            border-radius: 4px 0 0 4px;
-            box-shadow: -2px 0 5px rgba(0,0,0,0.1);
-            color: inherit;
-        }
-
-        /* Dark mode toggle */
-        .dark-mode-toggle {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            z-index: 1001; /* Increased z-index to ensure it's above other elements */
-            background: white;
-            border: 1px solid #ddd;
-            border-radius: 20px;
-            padding: 5px 15px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
         #map {
-            height: calc(100vh - 140px);
+            height: calc(100vh - 200px);
             width: 100%;
+            background: #e0e0e0;
         }
 
         .stats {
             position: absolute;
-            top: 50px; /* Moved down to avoid overlap with dark mode toggle */
+            top: 200px;
             right: 10px;
             background: rgba(255, 255, 255, 0.9);
             padding: 0.5rem;
             border-radius: 4px;
             font-size: 0.8rem;
             z-index: 1000;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
         .legend {
@@ -336,7 +88,6 @@
             border-radius: 4px;
             font-size: 0.8rem;
             z-index: 1000;
-            max-width: 200px;
         }
 
         .legend-item {
@@ -357,97 +108,91 @@
             height: 3px;
             border-radius: 2px;
         }
+
+        .dark-mode-toggle {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: #34495e;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            z-index: 2000;
+        }
+
+        .dark-mode {
+            background: #2c3e50 !important;
+            color: white !important;
+        }
+
+        .dark-mode .controls {
+            background: #34495e !important;
+            color: white !important;
+        }
+
+        .dark-mode input,
+        .dark-mode select {
+            background: #2c3e50;
+            color: white;
+            border-color: #555;
+        }
     </style>
 </head>
 
 <body>
+    <button class="dark-mode-toggle" onclick="toggleDarkMode()">
+        🌙 Dark Mode
+    </button>
+
     <div class="header">
         <h1>📍 Timeline Viewer</h1>
         <p>Visualize your Google Timeline data on OpenStreetMap</p>
     </div>
 
     <div class="controls">
-        <div class="control-panel">
-            <div class="control-row">
-                <div class="search-box">
-                    <input type="text" id="searchLocation" placeholder="Search locations...">
-                    <i>🔍</i>
-                </div>
-                <div class="button-group">
-                    <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="handleFileSelect(event)">
-                    <button onclick="document.getElementById('fileInput').click()">
-                        <i>📂</i> Upload Timeline
-                    </button>
-                    <button onclick="toggleSidePanel()">
-                        <i>📊</i> Details
-                    </button>
-                </div>
-            </div>
-            
-            <div class="timeline-slider">
-                <div class="control-row">
-                    <div class="control-group">
-                        <label>Start Date:</label>
-                        <input type="date" id="startDate">
-                    </div>
-                    <div class="control-group">
-                        <label>End Date:</label>
-                        <input type="date" id="endDate">
-                    </div>
-                    <div class="control-group">
-                        <label>Data Type:</label>
-                        <select id="dataType">
-                            <option value="all">All Data</option>
-                            <option value="visits">Visits Only</option>
-                            <option value="activities">Activities Only</option>
-                            <option value="timeline">Timeline Paths</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="slider-container">
-                    <input type="range" min="0" max="100" value="0" class="range-slider" id="timelineSlider">
-                </div>
-            </div>
-
-            <div class="control-row">
-                <div class="button-group">
-                    <button onclick="filterData()">
-                        <i>✨</i> Apply Filter
-                    </button>
-                    <button onclick="showAllData()">
-                        <i>🌍</i> Show All
-                    </button>
-                    <button onclick="clearMap()">
-                        <i>🗑️</i> Clear Map
-                    </button>
-                </div>
-            </div>
+        <div class="control-group">
+            <label>Upload:</label>
+            <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="handleFileSelect(event)">
+            <button onclick="document.getElementById('fileInput').click()">
+                📂 Upload Timeline
+            </button>
         </div>
-    </div>
 
-    <!-- Loading Indicator -->
-    <div class="loader" id="loader">
-        <div class="loader-spinner"></div>
-        <div>Processing data...</div>
-    </div>
-
-    <!-- Dark Mode Toggle -->
-    <button class="dark-mode-toggle" onclick="toggleDarkMode()">
-        <i id="darkModeIcon">🌙</i>
-        <span id="darkModeText">Dark Mode</span>
-    </button>
-
-    <!-- Side Panel -->
-    <div class="side-panel" id="sidePanel">
-        <button class="side-panel-toggle" onclick="toggleSidePanel()">
-            <i>◀</i>
-        </button>
-        <div class="side-panel-header">
-            <h3>Timeline Details</h3>
-            <button onclick="toggleSidePanel()">✕</button>
+        <div class="control-group">
+            <label>Start Date:</label>
+            <input type="date" id="startDate">
         </div>
-        <div class="side-panel-content" id="sidePanelContent">
-            <!-- Content will be dynamically populated -->
+
+        <div class="control-group">
+            <label>End Date:</label>
+            <input type="date" id="endDate">
+        </div>
+
+        <div class="control-group">
+            <label>Data Type:</label>
+            <select id="dataType">
+                <option value="all">All Data</option>
+                <option value="visits">Visits Only</option>
+                <option value="activities">Activities Only</option>
+                <option value="timeline">Timeline Paths</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Actions:</label>
+            <button onclick="filterData()">✨ Apply Filter</button>
+        </div>
+
+        <div class="control-group">
+            <label>&nbsp;</label>
+            <button onclick="showAllData()">🌍 Show All</button>
+        </div>
+
+        <div class="control-group">
+            <label>&nbsp;</label>
+            <button onclick="clearMap()">🗑️ Clear Map</button>
         </div>
     </div>
 
@@ -491,381 +236,177 @@
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-</body>
+    <script>
+        let map;
+        let timelineData = null;
+        let markers = [];
+        let polylines = [];
 
-</html>
-<script>
-    let map;
-    let timelineData = null;
-    let markers = [];
-    let polylines = [];
+        // Initialize map
+        function initMap() {
+            console.log('Initializing map...');
 
-    // Initialize map
-    function initMap() {
-        map = L.map('map').setView([22.3328, 91.7970], 13);
-
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap contributors'
-        }).addTo(map);
-    }
-
-    // Parse coordinate string "lat°, lng°" to [lat, lng]
-    function parseCoordinate(coordStr) {
-        if (!coordStr) return null;
-        const parts = coordStr.split(',');
-        if (parts.length !== 2) return null;
-
-        const lat = parseFloat(parts[0].replace('°', '').trim());
-        const lng = parseFloat(parts[1].replace('°', '').trim());
-
-        if (isNaN(lat) || isNaN(lng)) return null;
-        return [lat, lng];
-    }
-
-    // Get activity color based on type
-    function getActivityColor(activityType) {
-        const colors = {
-            'IN_PASSENGER_VEHICLE': '#9b59b6',  // Purple for driving
-            'WALKING': '#3498db',               // Blue for walking
-            'MOTORCYCLING': '#e67e22',          // Orange for motorcycling
-            'CYCLING': '#2ecc71',               // Green for cycling
-            'IN_BUS': '#f39c12',                // Yellow for bus
-            'IN_TRAIN': '#f39c12',              // Yellow for train
-            'RUNNING': '#e74c3c',               // Red for running
-            'FLYING': '#34495e',                // Dark gray for flying
-            'UNKNOWN_ACTIVITY_TYPE': '#95a5a6'  // Gray for unknown
-        };
-        return colors[activityType] || '#95a5a6';
-    }
-
-    // Get activity emoji based on type
-    function getActivityEmoji(activityType) {
-        const emojis = {
-            'IN_PASSENGER_VEHICLE': '🚗',
-            'WALKING': '🚶',
-            'MOTORCYCLING': '🏍️',
-            'CYCLING': '🚲',
-            'IN_BUS': '🚌',
-            'IN_TRAIN': '🚊',
-            'RUNNING': '🏃',
-            'FLYING': '✈️',
-            'UNKNOWN_ACTIVITY_TYPE': '❓'
-        };
-        return emojis[activityType] || '❓';
-    }
-
-    // Calculate duration between two timestamps
-    function calculateDuration(startTime, endTime) {
-        const start = new Date(startTime);
-        const end = new Date(endTime);
-        const diffMs = end - start;
-        
-        const hours = Math.floor(diffMs / (1000 * 60 * 60));
-        const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-        
-        if (hours > 0) {
-            return `${hours}h ${minutes}m`;
-        } else {
-            return `${minutes}m`;
-        }
-    }
-
-    // Format distance in a readable way
-    function formatDistance(meters) {
-        if (meters >= 1000) {
-            return `${(meters / 1000).toFixed(1)} km`;
-        } else {
-            return `${Math.round(meters)} m`;
-        }
-    }
-
-    // Handle file selection
-    function handleFileSelect(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = function (e) {
             try {
-                timelineData = JSON.parse(e.target.result);
+                map = L.map('map').setView([22.3328, 91.7970], 13);
+                console.log('Map created successfully');
 
-                if (timelineData && timelineData.semanticSegments) {
-                    updateStats();
-                    setDateRange();
-                    // Don't display all data automatically - let user choose date range
-                    alert('Timeline data loaded successfully! Please select a date range and click "Apply Filter" to view data.');
-                } else {
-                    alert('Invalid timeline data format');
-                }
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(map);
+
+                console.log('Map tiles loaded');
+
+                // Force map to resize after initialization
+                setTimeout(() => {
+                    map.invalidateSize();
+                    console.log('Map size invalidated');
+                }, 100);
+
             } catch (error) {
-                alert('Error parsing JSON file: ' + error.message);
+                console.error('Error initializing map:', error);
             }
-        };
-        reader.readAsText(file);
-    }
-
-    // Load timeline data from JSON file (fallback method)
-    async function loadTimelineData() {
-        try {
-            const response = await fetch('Timeline2025_09_13.json');
-            timelineData = await response.json();
-
-            if (timelineData && timelineData.semanticSegments) {
-                updateStats();
-                setDateRange();
-                // Don't display all data automatically - let user choose date range
-                alert('Timeline data loaded successfully! Please select a date range and click "Apply Filter" to view data.');
-            } else {
-                alert('Invalid timeline data format');
-            }
-        } catch (error) {
-            alert('Error loading timeline data: ' + error.message);
         }
-    }
 
-    // Set date range based on data
-    function setDateRange() {
-        if (!timelineData || !timelineData.semanticSegments) return;
+        // Parse coordinate string "lat°, lng°" to [lat, lng]
+        function parseCoordinate(coordStr) {
+            if (!coordStr) return null;
+            const parts = coordStr.split(',');
+            if (parts.length !== 2) return null;
 
-        let minDate = null;
-        let maxDate = null;
+            const lat = parseFloat(parts[0].replace('°', '').trim());
+            const lng = parseFloat(parts[1].replace('°', '').trim());
 
-        timelineData.semanticSegments.forEach(segment => {
-            if (segment.startTime) {
-                const date = new Date(segment.startTime).toISOString().split('T')[0];
-                if (!minDate || date < minDate) minDate = date;
-                if (!maxDate || date > maxDate) maxDate = date;
-            }
-        });
-
-        if (minDate && maxDate) {
-            // Set start date to the first available date, end date to the same (single day view)
-            document.getElementById('startDate').value = minDate;
-            document.getElementById('endDate').value = minDate;
-            document.getElementById('dateRange').textContent = `Available data: ${minDate} to ${maxDate}`;
+            if (isNaN(lat) || isNaN(lng)) return null;
+            return [lat, lng];
         }
-    }
 
-    // Clear all markers and polylines
-    function clearMap() {
-        markers.forEach(marker => map.removeLayer(marker));
-        polylines.forEach(polyline => map.removeLayer(polyline));
-        markers = [];
-        polylines = [];
-        document.getElementById('filteredPoints').textContent = '0';
-    }
+        // Handle file selection
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
 
-    // Display all data on map with enhanced journey visualization
-    function displayAllData() {
-        if (!timelineData) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    timelineData = JSON.parse(e.target.result);
 
-        clearMap();
-        let pointCount = 0;
-
-        timelineData.semanticSegments.forEach((segment, index) => {
-            // Display visits with detailed information
-            if (segment.visit && segment.visit.topCandidate && segment.visit.topCandidate.placeLocation) {
-                const coords = parseCoordinate(segment.visit.topCandidate.placeLocation.latLng);
-                if (coords) {
-                    const semanticType = segment.visit.topCandidate.semanticType || 'UNKNOWN';
-                    const duration = calculateDuration(segment.startTime, segment.endTime);
-                    
-                    // Different sizes based on visit duration
-                    const durationMs = new Date(segment.endTime) - new Date(segment.startTime);
-                    const hours = durationMs / (1000 * 60 * 60);
-                    const radius = Math.min(Math.max(6, hours * 2), 20);
-
-                    const marker = L.circleMarker(coords, {
-                        color: '#e74c3c',
-                        fillColor: '#e74c3c',
-                        fillOpacity: 0.7,
-                        radius: radius,
-                        weight: 2
-                    }).addTo(map);
-
-                    const startTime = new Date(segment.startTime).toLocaleString();
-                    const endTime = new Date(segment.endTime).toLocaleString();
-                    const typeEmoji = semanticType === 'INFERRED_HOME' ? '🏠' : 
-                                    semanticType === 'INFERRED_WORK' ? '🏢' : '📍';
-
-                    marker.bindPopup(`
-                        <strong>${typeEmoji} ${semanticType.replace('INFERRED_', '').replace('_', ' ')}</strong><br>
-                        <strong>Duration:</strong> ${duration}<br>
-                        <strong>Arrived:</strong> ${startTime}<br>
-                        <strong>Left:</strong> ${endTime}<br>
-                        <strong>Confidence:</strong> ${(segment.visit.probability * 100).toFixed(1)}%<br>
-                        <strong>Coordinates:</strong> ${segment.visit.topCandidate.placeLocation.latLng}
-                    `);
-
-                    markers.push(marker);
-                    pointCount++;
-                }
-            }
-
-            // Display activities with journey details
-            if (segment.activity) {
-                const startCoords = parseCoordinate(segment.activity.start?.latLng);
-                const endCoords = parseCoordinate(segment.activity.end?.latLng);
-                const activityType = segment.activity.topCandidate?.type || 'UNKNOWN_ACTIVITY_TYPE';
-                const distance = segment.activity.distanceMeters || 0;
-                const duration = calculateDuration(segment.startTime, segment.endTime);
-                const color = getActivityColor(activityType);
-                const emoji = getActivityEmoji(activityType);
-
-                // Add start marker
-                if (startCoords) {
-                    const startMarker = L.circleMarker(startCoords, {
-                        color: color,
-                        fillColor: color,
-                        fillOpacity: 0.8,
-                        radius: 4,
-                        weight: 2
-                    }).addTo(map);
-
-                    startMarker.bindPopup(`
-                        <strong>${emoji} Journey Start</strong><br>
-                        <strong>Mode:</strong> ${activityType.replace('_', ' ')}<br>
-                        <strong>Distance:</strong> ${formatDistance(distance)}<br>
-                        <strong>Duration:</strong> ${duration}<br>
-                        <strong>Started:</strong> ${new Date(segment.startTime).toLocaleString()}<br>
-                        <strong>From:</strong> ${segment.activity.start.latLng}
-                    `);
-
-                    markers.push(startMarker);
-                    pointCount++;
-                }
-
-                // Add end marker
-                if (endCoords && startCoords && JSON.stringify(startCoords) !== JSON.stringify(endCoords)) {
-                    const endMarker = L.circleMarker(endCoords, {
-                        color: color,
-                        fillColor: 'white',
-                        fillOpacity: 0.8,
-                        radius: 4,
-                        weight: 2
-                    }).addTo(map);
-
-                    endMarker.bindPopup(`
-                        <strong>${emoji} Journey End</strong><br>
-                        <strong>Mode:</strong> ${activityType.replace('_', ' ')}<br>
-                        <strong>Distance:</strong> ${formatDistance(distance)}<br>
-                        <strong>Duration:</strong> ${duration}<br>
-                        <strong>Ended:</strong> ${new Date(segment.endTime).toLocaleString()}<br>
-                        <strong>To:</strong> ${segment.activity.end.latLng}
-                    `);
-
-                    markers.push(endMarker);
-                    pointCount++;
-
-                    // Draw journey line with activity-specific styling
-                    const polyline = L.polyline([startCoords, endCoords], {
-                        color: color,
-                        weight: distance > 1000 ? 4 : 3,
-                        opacity: 0.8,
-                        dashArray: activityType === 'WALKING' ? '5, 5' : null
-                    }).addTo(map);
-
-                    // Add distance and duration labels on the line
-                    const midpoint = [(startCoords[0] + endCoords[0]) / 2, (startCoords[1] + endCoords[1]) / 2];
-                    const journeyLabel = L.marker(midpoint, {
-                        icon: L.divIcon({
-                            className: 'journey-label',
-                            html: `<div style="background: rgba(255,255,255,0.9); padding: 2px 4px; border-radius: 3px; font-size: 10px; border: 1px solid ${color};">${emoji} ${formatDistance(distance)} • ${duration}</div>`,
-                            iconSize: [60, 20],
-                            iconAnchor: [30, 10]
-                        })
-                    }).addTo(map);
-
-                    polylines.push(polyline);
-                    markers.push(journeyLabel);
-                }
-            }
-
-            // Display timeline paths as breadcrumbs
-            if (segment.timelinePath && segment.timelinePath.length > 0) {
-                const pathCoords = [];
-
-                segment.timelinePath.forEach((point, pointIndex) => {
-                    const coords = parseCoordinate(point.point);
-                    if (coords) {
-                        pathCoords.push(coords);
-
-                        // Only show every 3rd point to avoid clutter
-                        if (pointIndex % 3 === 0) {
-                            const marker = L.circleMarker(coords, {
-                                color: '#95a5a6',
-                                fillColor: '#95a5a6',
-                                fillOpacity: 0.5,
-                                radius: 2,
-                                weight: 1
-                            }).addTo(map);
-
-                            const time = new Date(point.time).toLocaleString();
-                            marker.bindPopup(`
-                                <strong>📍 GPS Point</strong><br>
-                                <strong>Time:</strong> ${time}<br>
-                                <strong>Coordinates:</strong> ${point.point}
-                            `);
-
-                            markers.push(marker);
-                            pointCount++;
-                        }
+                    if (timelineData && timelineData.semanticSegments) {
+                        updateStats();
+                        setDateRange();
+                        alert('Timeline data loaded successfully! Please select a date range and click "Apply Filter" to view data.');
+                    } else {
+                        alert('Invalid timeline data format');
                     }
-                });
-
-                // Draw the path as a thin line
-                if (pathCoords.length > 1) {
-                    const polyline = L.polyline(pathCoords, {
-                        color: '#95a5a6',
-                        weight: 1,
-                        opacity: 0.6,
-                        dashArray: '2, 4'
-                    }).addTo(map);
-
-                    polylines.push(polyline);
+                } catch (error) {
+                    alert('Error parsing JSON file: ' + error.message);
                 }
-            }
-        });
-
-        document.getElementById('filteredPoints').textContent = pointCount;
-
-        // Fit map to show all markers
-        if (markers.length > 0) {
-            const group = new L.featureGroup(markers);
-            map.fitBounds(group.getBounds().pad(0.1));
-        }
-    }
-
-    // Filter data based on date range and type with enhanced visualization
-    function filterData() {
-        if (!timelineData) {
-            alert('Please load timeline data first');
-            return;
+            };
+            reader.readAsText(file);
         }
 
-        const startDate = document.getElementById('startDate').value;
-        const endDate = document.getElementById('endDate').value;
-        const dataType = document.getElementById('dataType').value;
+        // Set date range based on data
+        function setDateRange() {
+            if (!timelineData || !timelineData.semanticSegments) return;
 
-        clearMap();
-        let pointCount = 0;
+            let minDate = null;
+            let maxDate = null;
 
-        timelineData.semanticSegments.forEach((segment, index) => {
-            // Check date filter
-            if (startDate || endDate) {
-                const segmentDate = new Date(segment.startTime).toISOString().split('T')[0];
-                if (startDate && segmentDate < startDate) return;
-                if (endDate && segmentDate > endDate) return;
+            timelineData.semanticSegments.forEach(segment => {
+                if (segment.startTime) {
+                    const date = new Date(segment.startTime).toISOString().split('T')[0];
+                    if (!minDate || date < minDate) minDate = date;
+                    if (!maxDate || date > maxDate) maxDate = date;
+                }
+            });
+
+            if (minDate && maxDate) {
+                document.getElementById('startDate').value = minDate;
+                document.getElementById('endDate').value = minDate;
+                document.getElementById('dateRange').textContent = `Available data: ${minDate} to ${maxDate}`;
             }
+        }
 
-            // Display visits with enhanced details
-            if ((dataType === 'all' || dataType === 'visits') && segment.visit) {
-                if (segment.visit.topCandidate && segment.visit.topCandidate.placeLocation) {
+        // Clear all markers and polylines
+        function clearMap() {
+            markers.forEach(marker => map.removeLayer(marker));
+            polylines.forEach(polyline => map.removeLayer(polyline));
+            markers = [];
+            polylines = [];
+            document.getElementById('filteredPoints').textContent = '0';
+        }
+
+        // Get activity color based on type
+        function getActivityColor(activityType) {
+            const colors = {
+                'IN_PASSENGER_VEHICLE': '#9b59b6',
+                'WALKING': '#3498db',
+                'MOTORCYCLING': '#e67e22',
+                'CYCLING': '#2ecc71',
+                'IN_BUS': '#f39c12',
+                'IN_TRAIN': '#f39c12',
+                'RUNNING': '#e74c3c',
+                'FLYING': '#34495e',
+                'UNKNOWN_ACTIVITY_TYPE': '#95a5a6'
+            };
+            return colors[activityType] || '#95a5a6';
+        }
+
+        // Get activity emoji based on type
+        function getActivityEmoji(activityType) {
+            const emojis = {
+                'IN_PASSENGER_VEHICLE': '🚗',
+                'WALKING': '🚶',
+                'MOTORCYCLING': '🏍️',
+                'CYCLING': '🚲',
+                'IN_BUS': '🚌',
+                'IN_TRAIN': '🚊',
+                'RUNNING': '🏃',
+                'FLYING': '✈️',
+                'UNKNOWN_ACTIVITY_TYPE': '❓'
+            };
+            return emojis[activityType] || '❓';
+        }
+
+        // Calculate duration between two timestamps
+        function calculateDuration(startTime, endTime) {
+            const start = new Date(startTime);
+            const end = new Date(endTime);
+            const diffMs = end - start;
+
+            const hours = Math.floor(diffMs / (1000 * 60 * 60));
+            const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+
+            if (hours > 0) {
+                return `${hours}h ${minutes}m`;
+            } else {
+                return `${minutes}m`;
+            }
+        }
+
+        // Format distance in a readable way
+        function formatDistance(meters) {
+            if (meters >= 1000) {
+                return `${(meters / 1000).toFixed(1)} km`;
+            } else {
+                return `${Math.round(meters)} m`;
+            }
+        }
+
+        // Enhanced data display function
+        function displayAllData() {
+            if (!timelineData) return;
+
+            clearMap();
+            let pointCount = 0;
+
+            timelineData.semanticSegments.forEach(segment => {
+                // Display visits with enhanced details
+                if (segment.visit && segment.visit.topCandidate && segment.visit.topCandidate.placeLocation) {
                     const coords = parseCoordinate(segment.visit.topCandidate.placeLocation.latLng);
                     if (coords) {
                         const semanticType = segment.visit.topCandidate.semanticType || 'UNKNOWN';
                         const duration = calculateDuration(segment.startTime, segment.endTime);
-                        
+
                         // Different sizes based on visit duration
                         const durationMs = new Date(segment.endTime) - new Date(segment.startTime);
                         const hours = durationMs / (1000 * 60 * 60);
@@ -881,468 +422,222 @@
 
                         const startTime = new Date(segment.startTime).toLocaleString();
                         const endTime = new Date(segment.endTime).toLocaleString();
-                        const typeEmoji = semanticType === 'INFERRED_HOME' ? '🏠' : 
-                                        semanticType === 'INFERRED_WORK' ? '🏢' : '📍';
+                        const typeEmoji = semanticType === 'INFERRED_HOME' ? '🏠' :
+                            semanticType === 'INFERRED_WORK' ? '🏢' : '📍';
 
                         marker.bindPopup(`
                             <strong>${typeEmoji} ${semanticType.replace('INFERRED_', '').replace('_', ' ')}</strong><br>
                             <strong>Duration:</strong> ${duration}<br>
                             <strong>Arrived:</strong> ${startTime}<br>
                             <strong>Left:</strong> ${endTime}<br>
-                            <strong>Confidence:</strong> ${(segment.visit.probability * 100).toFixed(1)}%<br>
-                            <strong>Coordinates:</strong> ${segment.visit.topCandidate.placeLocation.latLng}
+                            <strong>Confidence:</strong> ${(segment.visit.probability * 100).toFixed(1)}%
                         `);
 
                         markers.push(marker);
                         pointCount++;
                     }
                 }
-            }
 
-            // Display activities with journey details
-            if ((dataType === 'all' || dataType === 'activities') && segment.activity) {
-                const startCoords = parseCoordinate(segment.activity.start?.latLng);
-                const endCoords = parseCoordinate(segment.activity.end?.latLng);
-                const activityType = segment.activity.topCandidate?.type || 'UNKNOWN_ACTIVITY_TYPE';
-                const distance = segment.activity.distanceMeters || 0;
-                const duration = calculateDuration(segment.startTime, segment.endTime);
-                const color = getActivityColor(activityType);
-                const emoji = getActivityEmoji(activityType);
+                // Display activities with journey details
+                if (segment.activity) {
+                    const startCoords = parseCoordinate(segment.activity.start?.latLng);
+                    const endCoords = parseCoordinate(segment.activity.end?.latLng);
+                    const activityType = segment.activity.topCandidate?.type || 'UNKNOWN_ACTIVITY_TYPE';
+                    const distance = segment.activity.distanceMeters || 0;
+                    const duration = calculateDuration(segment.startTime, segment.endTime);
+                    const color = getActivityColor(activityType);
+                    const emoji = getActivityEmoji(activityType);
 
-                // Add start marker
-                if (startCoords) {
-                    const startMarker = L.circleMarker(startCoords, {
-                        color: color,
-                        fillColor: color,
-                        fillOpacity: 0.8,
-                        radius: 4,
-                        weight: 2
-                    }).addTo(map);
+                    // Add start marker
+                    if (startCoords) {
+                        const startMarker = L.circleMarker(startCoords, {
+                            color: color,
+                            fillColor: color,
+                            fillOpacity: 0.8,
+                            radius: 4,
+                            weight: 2
+                        }).addTo(map);
 
-                    startMarker.bindPopup(`
-                        <strong>${emoji} Journey Start</strong><br>
-                        <strong>Mode:</strong> ${activityType.replace('_', ' ')}<br>
-                        <strong>Distance:</strong> ${formatDistance(distance)}<br>
-                        <strong>Duration:</strong> ${duration}<br>
-                        <strong>Started:</strong> ${new Date(segment.startTime).toLocaleString()}<br>
-                        <strong>From:</strong> ${segment.activity.start.latLng}
-                    `);
+                        startMarker.bindPopup(`
+                            <strong>${emoji} Journey Start</strong><br>
+                            <strong>Mode:</strong> ${activityType.replace('_', ' ')}<br>
+                            <strong>Distance:</strong> ${formatDistance(distance)}<br>
+                            <strong>Duration:</strong> ${duration}<br>
+                            <strong>Started:</strong> ${new Date(segment.startTime).toLocaleString()}
+                        `);
 
-                    markers.push(startMarker);
-                    pointCount++;
-                }
-
-                // Add end marker
-                if (endCoords && startCoords && JSON.stringify(startCoords) !== JSON.stringify(endCoords)) {
-                    const endMarker = L.circleMarker(endCoords, {
-                        color: color,
-                        fillColor: 'white',
-                        fillOpacity: 0.8,
-                        radius: 4,
-                        weight: 2
-                    }).addTo(map);
-
-                    endMarker.bindPopup(`
-                        <strong>${emoji} Journey End</strong><br>
-                        <strong>Mode:</strong> ${activityType.replace('_', ' ')}<br>
-                        <strong>Distance:</strong> ${formatDistance(distance)}<br>
-                        <strong>Duration:</strong> ${duration}<br>
-                        <strong>Ended:</strong> ${new Date(segment.endTime).toLocaleString()}<br>
-                        <strong>To:</strong> ${segment.activity.end.latLng}
-                    `);
-
-                    markers.push(endMarker);
-                    pointCount++;
-
-                    // Draw journey line with activity-specific styling
-                    const polyline = L.polyline([startCoords, endCoords], {
-                        color: color,
-                        weight: distance > 1000 ? 4 : 3,
-                        opacity: 0.8,
-                        dashArray: activityType === 'WALKING' ? '5, 5' : null
-                    }).addTo(map);
-
-                    // Add distance and duration labels on the line
-                    const midpoint = [(startCoords[0] + endCoords[0]) / 2, (startCoords[1] + endCoords[1]) / 2];
-                    const journeyLabel = L.marker(midpoint, {
-                        icon: L.divIcon({
-                            className: 'journey-label',
-                            html: `<div style="background: rgba(255,255,255,0.9); padding: 2px 4px; border-radius: 3px; font-size: 10px; border: 1px solid ${color};">${emoji} ${formatDistance(distance)} • ${duration}</div>`,
-                            iconSize: [60, 20],
-                            iconAnchor: [30, 10]
-                        })
-                    }).addTo(map);
-
-                    polylines.push(polyline);
-                    markers.push(journeyLabel);
-                }
-            }
-
-            // Display timeline paths as breadcrumbs
-            if ((dataType === 'all' || dataType === 'timeline') && segment.timelinePath) {
-                const pathCoords = [];
-
-                segment.timelinePath.forEach((point, pointIndex) => {
-                    const coords = parseCoordinate(point.point);
-                    if (coords) {
-                        pathCoords.push(coords);
-
-                        // Only show every 3rd point to avoid clutter
-                        if (pointIndex % 3 === 0) {
-                            const marker = L.circleMarker(coords, {
-                                color: '#95a5a6',
-                                fillColor: '#95a5a6',
-                                fillOpacity: 0.5,
-                                radius: 2,
-                                weight: 1
-                            }).addTo(map);
-
-                            const time = new Date(point.time).toLocaleString();
-                            marker.bindPopup(`
-                                <strong>📍 GPS Point</strong><br>
-                                <strong>Time:</strong> ${time}<br>
-                                <strong>Coordinates:</strong> ${point.point}
-                            `);
-
-                            markers.push(marker);
-                            pointCount++;
-                        }
+                        markers.push(startMarker);
+                        pointCount++;
                     }
-                });
 
-                // Draw the path as a thin line
-                if (pathCoords.length > 1) {
-                    const polyline = L.polyline(pathCoords, {
-                        color: '#95a5a6',
-                        weight: 1,
-                        opacity: 0.6,
-                        dashArray: '2, 4'
-                    }).addTo(map);
+                    // Draw journey line
+                    if (startCoords && endCoords && JSON.stringify(startCoords) !== JSON.stringify(endCoords)) {
+                        const polyline = L.polyline([startCoords, endCoords], {
+                            color: color,
+                            weight: distance > 1000 ? 4 : 3,
+                            opacity: 0.8,
+                            dashArray: activityType === 'WALKING' ? '5, 5' : null
+                        }).addTo(map);
 
-                    polylines.push(polyline);
+                        polylines.push(polyline);
+                    }
                 }
-            }
-        });
-
-        document.getElementById('filteredPoints').textContent = pointCount;
-
-        // Fit map to show filtered markers
-        if (markers.length > 0) {
-            const group = new L.featureGroup(markers);
-            map.fitBounds(group.getBounds().pad(0.1));
-        }
-    }
-
-    // Update statistics
-    function updateStats() {
-        if (!timelineData) return;
-
-        let totalPoints = 0;
-        timelineData.semanticSegments.forEach(segment => {
-            if (segment.visit) totalPoints++;
-            if (segment.activity) totalPoints++;
-            if (segment.timelinePath) totalPoints += segment.timelinePath.length;
-        });
-
-        document.getElementById('totalPoints').textContent = totalPoints;
-    }
-
-    // Show all data (bypass date filters)
-    function showAllData() {
-        if (!timelineData) {
-            alert('Please load timeline data first');
-            return;
-        }
-        displayAllData();
-    }
-
-    // Search functionality
-    const searchLocation = document.getElementById('searchLocation');
-    searchLocation.addEventListener('input', debounce(function(e) {
-        const searchTerm = e.target.value.toLowerCase();
-        if (!timelineData) return;
-        
-        clearMap();
-        let matches = [];
-        
-        timelineData.semanticSegments.forEach(segment => {
-            if (segment.visit && segment.visit.topCandidate) {
-                const location = segment.visit.topCandidate.placeLocation.latLng;
-                if (location.toLowerCase().includes(searchTerm)) {
-                    matches.push(segment);
-                }
-            }
-        });
-
-        displaySearchResults(matches);
-    }, 300));
-
-    function debounce(func, wait) {
-        let timeout;
-        return function executedFunction(...args) {
-            const later = () => {
-                clearTimeout(timeout);
-                func(...args);
-            };
-            clearTimeout(timeout);
-            timeout = setTimeout(later, wait);
-        };
-    }
-
-    function displaySearchResults(results) {
-        clearMap();
-        results.forEach(segment => {
-            if (segment.visit && segment.visit.topCandidate) {
-                const coords = parseCoordinate(segment.visit.topCandidate.placeLocation.latLng);
-                if (coords) {
-                    const marker = L.circleMarker(coords, {
-                        color: '#e74c3c',
-                        fillColor: '#e74c3c',
-                        fillOpacity: 0.7,
-                        radius: 8
-                    }).addTo(map);
-                    markers.push(marker);
-                }
-            }
-        });
-
-        if (markers.length > 0) {
-            const group = new L.featureGroup(markers);
-            map.fitBounds(group.getBounds().pad(0.1));
-        }
-    }
-
-    // Timeline slider functionality
-    const timelineSlider = document.getElementById('timelineSlider');
-    timelineSlider.addEventListener('input', function(e) {
-        if (!timelineData) return;
-        
-        const percentage = e.target.value;
-        const timeRange = calculateTimeRange(percentage);
-        document.getElementById('startDate').value = timeRange.start;
-        document.getElementById('endDate').value = timeRange.end;
-        filterData();
-    });
-
-    function calculateTimeRange(percentage) {
-        if (!timelineData || !timelineData.semanticSegments.length) return { start: '', end: '' };
-        
-        const allDates = timelineData.semanticSegments.map(segment => new Date(segment.startTime));
-        const minDate = new Date(Math.min(...allDates));
-        const maxDate = new Date(Math.max(...allDates));
-        const totalDays = (maxDate - minDate) / (1000 * 60 * 60 * 24);
-        
-        const selectedDay = Math.floor((totalDays * percentage) / 100);
-        const startDate = new Date(minDate);
-        startDate.setDate(startDate.getDate() + selectedDay);
-        
-        const endDate = new Date(startDate);
-        endDate.setDate(endDate.getDate() + 1);
-        
-        return {
-            start: startDate.toISOString().split('T')[0],
-            end: endDate.toISOString().split('T')[0]
-        };
-    }
-
-    // Dark mode functionality
-    let isDarkMode = false;
-    function toggleDarkMode() {
-        isDarkMode = !isDarkMode;
-        const body = document.body;
-        const darkModeIcon = document.getElementById('darkModeIcon');
-        const darkModeText = document.getElementById('darkModeText');
-        
-        if (isDarkMode) {
-            body.classList.add('dark-mode');
-            body.style.background = '#1a1a1a';
-            body.style.color = '#fff';
-            darkModeIcon.textContent = '☀️';
-            darkModeText.textContent = 'Light Mode';
-            
-            // Update UI elements for dark mode
-            document.querySelectorAll('.controls, .stats, .legend').forEach(el => {
-                el.style.background = '#2d2d2d';
-                el.style.color = '#fff';
             });
 
-            // Update side panel elements
-            const sidePanel = document.getElementById('sidePanel');
-            sidePanel.style.background = '#2d2d2d';
-            sidePanel.style.color = '#fff';
-            sidePanel.style.borderLeft = '1px solid #444';
+            document.getElementById('filteredPoints').textContent = pointCount;
 
-            document.querySelector('.side-panel-header').style.background = '#1a1a1a';
-            document.querySelector('.side-panel-header').style.borderBottom = '1px solid #444';
-            
-            document.querySelector('.side-panel-toggle').style.background = '#2d2d2d';
-            document.querySelector('.side-panel-toggle').style.borderColor = '#444';
-            
-            // Update content background
-            document.querySelector('.side-panel-content').style.background = '#2d2d2d';
+            // Fit map to show all markers
+            if (markers.length > 0) {
+                const group = new L.featureGroup(markers);
+                map.fitBounds(group.getBounds().pad(0.1));
+            }
+        }
 
-            // Update stats and legend backgrounds for better contrast
-            document.querySelector('.stats').style.background = 'rgba(45, 45, 45, 0.9)';
-            document.querySelector('.legend').style.background = 'rgba(45, 45, 45, 0.9)';
-        } else {
-            body.classList.remove('dark-mode');
-            body.style.background = '#f5f5f5';
-            body.style.color = '#000';
-            darkModeIcon.textContent = '🌙';
-            darkModeText.textContent = 'Dark Mode';
-            
-            // Update UI elements for light mode
-            document.querySelectorAll('.controls, .stats, .legend').forEach(el => {
-                el.style.background = '#fff';
-                el.style.color = '#000';
+        // Filter data function with date range
+        function filterData() {
+            if (!timelineData) {
+                alert('Please load timeline data first');
+                return;
+            }
+
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const dataType = document.getElementById('dataType').value;
+
+            clearMap();
+            let pointCount = 0;
+
+            timelineData.semanticSegments.forEach(segment => {
+                // Check date filter
+                if (startDate || endDate) {
+                    const segmentDate = new Date(segment.startTime).toISOString().split('T')[0];
+                    if (startDate && segmentDate < startDate) return;
+                    if (endDate && segmentDate > endDate) return;
+                }
+
+                // Display visits
+                if ((dataType === 'all' || dataType === 'visits') && segment.visit && segment.visit.topCandidate && segment.visit.topCandidate.placeLocation) {
+                    const coords = parseCoordinate(segment.visit.topCandidate.placeLocation.latLng);
+                    if (coords) {
+                        const semanticType = segment.visit.topCandidate.semanticType || 'UNKNOWN';
+                        const duration = calculateDuration(segment.startTime, segment.endTime);
+
+                        const durationMs = new Date(segment.endTime) - new Date(segment.startTime);
+                        const hours = durationMs / (1000 * 60 * 60);
+                        const radius = Math.min(Math.max(6, hours * 2), 20);
+
+                        const marker = L.circleMarker(coords, {
+                            color: '#e74c3c',
+                            fillColor: '#e74c3c',
+                            fillOpacity: 0.7,
+                            radius: radius,
+                            weight: 2
+                        }).addTo(map);
+
+                        const startTime = new Date(segment.startTime).toLocaleString();
+                        const endTime = new Date(segment.endTime).toLocaleString();
+                        const typeEmoji = semanticType === 'INFERRED_HOME' ? '🏠' :
+                            semanticType === 'INFERRED_WORK' ? '🏢' : '📍';
+
+                        marker.bindPopup(`
+                            <strong>${typeEmoji} ${semanticType.replace('INFERRED_', '').replace('_', ' ')}</strong><br>
+                            <strong>Duration:</strong> ${duration}<br>
+                            <strong>Arrived:</strong> ${startTime}<br>
+                            <strong>Left:</strong> ${endTime}<br>
+                            <strong>Confidence:</strong> ${(segment.visit.probability * 100).toFixed(1)}%
+                        `);
+
+                        markers.push(marker);
+                        pointCount++;
+                    }
+                }
+
+                // Display activities
+                if ((dataType === 'all' || dataType === 'activities') && segment.activity) {
+                    const startCoords = parseCoordinate(segment.activity.start?.latLng);
+                    const endCoords = parseCoordinate(segment.activity.end?.latLng);
+                    const activityType = segment.activity.topCandidate?.type || 'UNKNOWN_ACTIVITY_TYPE';
+                    const distance = segment.activity.distanceMeters || 0;
+                    const duration = calculateDuration(segment.startTime, segment.endTime);
+                    const color = getActivityColor(activityType);
+                    const emoji = getActivityEmoji(activityType);
+
+                    if (startCoords) {
+                        const startMarker = L.circleMarker(startCoords, {
+                            color: color,
+                            fillColor: color,
+                            fillOpacity: 0.8,
+                            radius: 4,
+                            weight: 2
+                        }).addTo(map);
+
+                        startMarker.bindPopup(`
+                            <strong>${emoji} Journey Start</strong><br>
+                            <strong>Mode:</strong> ${activityType.replace('_', ' ')}<br>
+                            <strong>Distance:</strong> ${formatDistance(distance)}<br>
+                            <strong>Duration:</strong> ${duration}<br>
+                            <strong>Started:</strong> ${new Date(segment.startTime).toLocaleString()}
+                        `);
+
+                        markers.push(startMarker);
+                        pointCount++;
+                    }
+
+                    if (startCoords && endCoords && JSON.stringify(startCoords) !== JSON.stringify(endCoords)) {
+                        const polyline = L.polyline([startCoords, endCoords], {
+                            color: color,
+                            weight: distance > 1000 ? 4 : 3,
+                            opacity: 0.8,
+                            dashArray: activityType === 'WALKING' ? '5, 5' : null
+                        }).addTo(map);
+
+                        polylines.push(polyline);
+                    }
+                }
             });
 
-            // Update side panel elements
-            const sidePanel = document.getElementById('sidePanel');
-            sidePanel.style.background = '#fff';
-            sidePanel.style.color = '#000';
-            sidePanel.style.borderLeft = '1px solid #ddd';
+            document.getElementById('filteredPoints').textContent = pointCount;
 
-            document.querySelector('.side-panel-header').style.background = '#f8f9fa';
-            document.querySelector('.side-panel-header').style.borderBottom = '1px solid #ddd';
-            
-            document.querySelector('.side-panel-toggle').style.background = '#fff';
-            document.querySelector('.side-panel-toggle').style.borderColor = '#ddd';
-            
-            // Update content background
-            document.querySelector('.side-panel-content').style.background = '#fff';
-
-            // Update stats and legend backgrounds
-            document.querySelector('.stats').style.background = 'rgba(255, 255, 255, 0.9)';
-            document.querySelector('.legend').style.background = 'rgba(255, 255, 255, 0.9)';
-        }
-    }
-
-    // Side panel functionality
-    function toggleSidePanel() {
-        const sidePanel = document.getElementById('sidePanel');
-        sidePanel.classList.toggle('open');
-        updateSidePanelContent();
-    }
-
-    function updateSidePanelContent() {
-        if (!timelineData) return;
-        
-        const content = document.getElementById('sidePanelContent');
-        const stats = calculateDetailedStats();
-        
-        content.innerHTML = `
-            <h4>Timeline Statistics</h4>
-            <div style="margin-bottom: 20px;">
-                <p><strong>Total Days:</strong> ${stats.totalDays}</p>
-                <p><strong>Total Visits:</strong> ${stats.totalVisits}</p>
-                <p><strong>Total Activities:</strong> ${stats.totalActivities}</p>
-                <p><strong>Total Distance:</strong> ${formatDistance(stats.totalDistance)}</p>
-            </div>
-            
-            <h4>Activity Breakdown</h4>
-            <div style="margin-bottom: 20px;">
-                ${Object.entries(stats.activityTypes).map(([type, count]) => `
-                    <p><strong>${type.replace('_', ' ')}:</strong> ${count}</p>
-                `).join('')}
-            </div>
-            
-            <h4>Most Visited Places</h4>
-            <div>
-                ${stats.topPlaces.map(place => `
-                    <p><strong>${place.name}:</strong> ${place.visits} visits</p>
-                `).join('')}
-            </div>
-        `;
-    }
-
-    function calculateDetailedStats() {
-        const stats = {
-            totalDays: 0,
-            totalVisits: 0,
-            totalActivities: 0,
-            totalDistance: 0,
-            activityTypes: {},
-            topPlaces: []
-        };
-        
-        if (!timelineData) return stats;
-        
-        const places = new Map();
-        const dates = new Set();
-        
-        timelineData.semanticSegments.forEach(segment => {
-            dates.add(new Date(segment.startTime).toDateString());
-            
-            if (segment.visit) {
-                stats.totalVisits++;
-                const place = segment.visit.topCandidate?.placeLocation?.latLng;
-                if (place) {
-                    const count = places.get(place) || 0;
-                    places.set(place, count + 1);
-                }
+            if (markers.length > 0) {
+                const group = new L.featureGroup(markers);
+                map.fitBounds(group.getBounds().pad(0.1));
             }
-            
-            if (segment.activity) {
-                stats.totalActivities++;
-                stats.totalDistance += segment.activity.distanceMeters || 0;
-                const type = segment.activity.topCandidate?.type || 'UNKNOWN';
-                stats.activityTypes[type] = (stats.activityTypes[type] || 0) + 1;
-            }
-        });
-        
-        stats.totalDays = dates.size;
-        stats.topPlaces = Array.from(places.entries())
-            .map(([location, visits]) => ({ name: location, visits }))
-            .sort((a, b) => b.visits - a.visits)
-            .slice(0, 5);
-        
-        return stats;
-    }
-
-    // Show loading indicator
-    function showLoader() {
-        document.getElementById('loader').style.display = 'block';
-    }
-
-    function hideLoader() {
-        document.getElementById('loader').style.display = 'none';
-    }
-
-    // Modify existing functions to use loading indicator
-    async function handleFileSelect(event) {
-        showLoader();
-        const file = event.target.files[0];
-        if (!file) {
-            hideLoader();
-            return;
         }
 
-        const reader = new FileReader();
-        reader.onload = function (e) {
-            try {
-                timelineData = JSON.parse(e.target.result);
-
-                if (timelineData && timelineData.semanticSegments) {
-                    updateStats();
-                    setDateRange();
-                    updateSidePanelContent();
-                    alert('Timeline data loaded successfully! Please select a date range and click "Apply Filter" to view data.');
-                } else {
-                    alert('Invalid timeline data format');
-                }
-            } catch (error) {
-                alert('Error parsing JSON file: ' + error.message);
+        // Show all data
+        function showAllData() {
+            if (!timelineData) {
+                alert('Please load timeline data first');
+                return;
             }
-            hideLoader();
-        };
-        reader.readAsText(file);
-    }
+            displayAllData();
+        }
 
-    // Initialize the application
-    window.onload = function () {
-        initMap();
-        // Initialize the side panel in closed state
-        document.getElementById('sidePanel').classList.remove('open');
-    };
-</script>
+        // Update statistics
+        function updateStats() {
+            if (!timelineData) return;
+
+            let totalPoints = 0;
+            timelineData.semanticSegments.forEach(segment => {
+                if (segment.visit) totalPoints++;
+                if (segment.activity) totalPoints++;
+                if (segment.timelinePath) totalPoints += segment.timelinePath.length;
+            });
+
+            document.getElementById('totalPoints').textContent = totalPoints;
+        }
+
+        // Dark mode toggle
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+        }
+
+        // Initialize the application
+        window.onload = function () {
+            console.log('Page loaded, initializing...');
+            initMap();
+        };
+    </script>
+</body>
+
+</html>
